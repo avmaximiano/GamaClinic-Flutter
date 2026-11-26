@@ -62,7 +62,7 @@ void main() {
 
   Future<void> abrirDetalhe(
     WidgetTester tester, {
-    VoidCallback? aoVincular,
+    Future<void> Function()? aoVincular,
     Future<Paciente?> Function()? aoEditar,
   }) async {
     await tester.pumpWidget(
@@ -126,7 +126,9 @@ void main() {
 
   testWidgets('botão Vincular produto avisa a tela de destino', (tester) async {
     var pediuVinculo = 0;
-    await abrirDetalhe(tester, aoVincular: () => pediuVinculo++);
+    await abrirDetalhe(tester, aoVincular: () async {
+      pediuVinculo++;
+    });
 
     await tester.tap(find.text('Vincular produto'));
     await tester.pump();

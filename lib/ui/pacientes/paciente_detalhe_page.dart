@@ -29,7 +29,7 @@ class PacienteDetalhePage extends StatefulWidget {
 
   /// Abre a edição e devolve o paciente atualizado, ou `null` se nada mudou.
   final Future<Paciente?> Function()? aoEditar;
-  final VoidCallback? aoVincular;
+  final Future<void> Function()? aoVincular;
 
   @override
   State<PacienteDetalhePage> createState() => _PacienteDetalhePageState();
@@ -83,10 +83,14 @@ class _PacienteDetalhePageState extends State<PacienteDetalhePage> {
     });
   }
 
-  void _vincular() {
+  Future<void> _vincular() async {
     final aoVincular = widget.aoVincular;
     if (aoVincular != null) {
-      aoVincular();
+      await aoVincular();
+      if (!mounted) return;
+      setState(() {
+        _historico = _carregar();
+      });
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(

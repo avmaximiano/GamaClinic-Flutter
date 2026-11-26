@@ -14,6 +14,8 @@ import 'ui/pacientes/pacientes_controller.dart';
 import 'ui/pacientes/pacientes_page.dart';
 import 'ui/produtos/produtos_controller.dart';
 import 'ui/produtos/produtos_page.dart';
+import 'ui/vincular/vincular_controller.dart';
+import 'ui/vincular/vincular_page.dart';
 
 /// Rotas do app, montadas fora do `main()` para poderem ser exercitadas em teste.
 ///
@@ -27,6 +29,18 @@ Map<String, WidgetBuilder> montarRotas({
   required ProdutosRepo produtosRepo,
 }) {
   return {
+    '/vincular': (context) {
+      final paciente = ModalRoute.of(context)!.settings.arguments! as Paciente;
+      return ChangeNotifierProvider(
+        create: (_) => VincularController(produtosRepo, aplicacoesRepo),
+        child: Builder(
+          builder: (context) => VincularPage(
+            paciente: paciente,
+            controller: context.read<VincularController>(),
+          ),
+        ),
+      );
+    },
     '/produtos': (_) => ChangeNotifierProvider(
           create: (_) => ProdutosController(produtosRepo),
           child: Builder(
@@ -55,6 +69,11 @@ Map<String, WidgetBuilder> montarRotas({
         agendamentosRepo: agendamentosRepo,
         aplicacoesRepo: aplicacoesRepo,
         produtosRepo: produtosRepo,
+        aoVincular: () async {
+          await Navigator.of(context).pushNamed(
+            '/vincular', arguments: paciente,
+          );
+        },
         aoEditar: () async {
           await Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
