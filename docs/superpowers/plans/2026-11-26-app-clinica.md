@@ -32,69 +32,76 @@
 
 ---
 
-### Task 1: Toolchain na VPS e APK de fumaça
+### Task 1: Toolchain em Docker e APK de fumaça
 
 **Files:**
-- Modify: `android/app/build.gradle.kts` (ou `.gradle`, conforme o template gerado)
-- Modify: `android/app/src/main/AndroidManifest.xml` (label do app)
+- Create: `tool/flutter.sh` (wrapper que roda Flutter em container com limites de recurso)
 - Create: `pubspec.yaml` (via `flutter create`)
+- Modify: `android/app/build.gradle.kts`, `android/app/src/main/AndroidManifest.xml`
 
 **Interfaces:**
-- Produces: projeto Flutter compilável em `/home/alex/repos/clinica-app`, com `flutter test` e `flutter build apk` operacionais.
+- Produces: `tool/flutter.sh <args...>` executável, que roda `flutter <args...>` no container com o projeto montado em `/app`; projeto Flutter compilável em `/home/alex/repos/clinica-app`.
 
-- [ ] **Step 1: Instalar JDK e Android SDK**
+**Global:** nenhum comando de Flutter roda direto no host. Tudo passa pelo wrapper, com `--memory=2.5g --cpus=2`, para não derrubar Hermes, Evolution, Postgres ou Caddy.
 
-Run:
-```bash
-sudo apt-get update && sudo apt-get install -y openjdk-17-jdk-headless unzip curl xz-utils
-mkdir -p ~/android-sdk/cmdline-tools && cd ~/android-sdk/cmdline-tools
-curl -sSLo tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-unzip -q tools.zip && rm tools.zip && mv cmdline-tools latest
-yes | ~/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null
-yes | ~/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-```
-Expected: `sdkmanager` termina sem erro; `~/android-sdk/platform-tools/adb` existe.
-
-- [ ] **Step 2: Instalar Flutter stable**
+- [ ] **Step 1: Baixar e fixar a imagem**
 
 Run:
 ```bash
-cd ~ && git clone --depth 1 -b stable https://github.com/flutter/flutter.git ~/flutter
-echo 'export PATH="$HOME/flutter/bin:$HOME/android-sdk/platform-tools:$PATH"' >> ~/.bashrc
-export PATH="$HOME/flutter/bin:$HOME/android-sdk/platform-tools:$PATH"
-export ANDROID_SDK_ROOT="$HOME/android-sdk"
-flutter --version && flutter config --android-sdk "$HOME/android-sdk"
+docker pull instrumentisto/flutter:3.41.6-androidsdk36
+docker inspect instrumentisto/flutter:3.41.6-androidsdk36 --format '{{index .RepoDigests 0}}'
 ```
-Expected: versão stable impressa; `flutter doctor` mostra Android toolchain OK (licenças aceitas).
+Expected: pull completa (~3,2 GB) e o digest `instrumentisto/flutter@sha256:...` é impresso; guardar esse digest para o Step 2.
 
-- [ ] **Step 3: Criar o projeto na pasta existente**
-
-Run:
-```bash
-cd /home/alex/repos/clinica-app
-flutter create --org br.com.gamaclinica --project-name clinica_app --platforms android .
-```
-Expected: `lib/main.dart`, `android/`, `test/` criados; `docs/` preservado.
-
-- [ ] **Step 4: Fixar minSdk 21 e nome do app**
-
-Em `android/app/build.gradle.kts`, dentro de `defaultConfig`: `minSdk = 21`.
-Em `android/app/src/main/AndroidManifest.xml`, `android:label="Clínica Ana Carla"`.
-
-- [ ] **Step 5: Provar que compila**
-
-Run: `cd /home/alex/repos/clinica-app && flutter build apk --debug`
-Expected: `✓ Built build/app/outputs/flutter-apk/app-debug.apk`.
-
-- [ ] **Step 6: Commit**
+- [ ] **Step 2: Criar o wrapper `tool/flutter.sh`**
 
 ```bash
-cd /home/alex/repos/clinica-app
-git init -q 2>/dev/null; git add -A
-git commit -m "chore: projeto Flutter Android com minSdk 21 e APK de fumaça"
+#!/usr/bin/env bash
+set -euo pipefail
+PROJ="$(cd "$(dirname "$0")/.." && pwd)"
+IMAGE="instrumentisto/flutter@sha256:<DIGEST_DO_STEP_1>"
+exec nice -n 10 docker run --rm \
+  --memory=2.5g --cpus=2 \
+  --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -e GRADLE_USER_HOME=/tmp/.gradle -e PUB_CACHE=/tmp/.pub-cache \
+  -v "$PROJ":/app -w /app \
+  -v clinica_gradle:/tmp/.gradle -v clinica_pub:/tmp/.pub-cache \
+  "$IMAGE" flutter "$@"
 ```
+Depois: `chmod +x tool/flutter.sh`.
 
----
+- [ ] **Step 3: Verificar o toolchain**
+
+Run: `tool/flutter.sh --version`
+Expected: `Flutter 3.41.6` e `Dart` compatível, sem erro de licença Android.
+
+- [ ] **Step 4: Criar o projeto**
+
+Run: `tool/flutter.sh create --org br.com.gamaclinica --project-name clinica_app --platforms android .`
+Expected: `lib/main.dart`, `android/`, `test/` criados; `docs/` e `tool/` preservados.
+
+- [ ] **Step 5: Fixar minSdk e nome do app**
+
+Em `android/app/build.gradle.kts`, em `defaultConfig`: `minSdk = 21` (se o template/imagem exigir mínimo maior, usar o mínimo que o build aceita e registrar o motivo no ledger).
+Em `android/app/src/main/AndroidManifest.xml`: `android:label="Clínica Ana Carla"`.
+Em `android/gradle.properties`, acrescentar `org.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m`.
+
+- [ ] **Step 6: Provar que compila**
+
+Run: `tool/flutter.sh build apk --debug`
+Expected: `✓ Built build/app/outputs/flutter-apk/app-debug.apk`; durante o build, `docker stats --no-stream` mostra no máximo ~2,5 GB de uso.
+
+- [ ] **Step 7: Confirmar que os serviços seguem de pé**
+
+Run: `docker ps --format '{{.Names}}\t{{.Status}}' && curl -s -o /dev/null -w '%{http_code}\n' https://evo.gama.net.br/manager/`
+Expected: containers Up e HTTP 200 — o build não afetou a produção.
+
+- [ ] **Step 8: Commit**
+
+```bash
+git add -A
+git commit -m "chore: toolchain Flutter em Docker com limites e APK de fumaça"
+```
 
 ### Task 2: Modelos
 
