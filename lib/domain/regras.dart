@@ -5,6 +5,8 @@
 /// regras (dupla barreira).
 library;
 
+import 'modelos.dart';
+
 /// Converte texto digitado em centavos.
 ///
 /// Aceita `12,50`, `1.234,56`, `12,5` (vira 12,50) e `12` (vira 12,00).
@@ -56,4 +58,34 @@ String formatarPreco(int centavos) {
   }
 
   return '${negativo ? '-' : ''}R\$ $buffer,$resto';
+}
+
+DateTime _somenteData(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// Verdadeiro quando a validade é anterior a [hoje]. Vencer hoje ainda vale.
+bool produtoVencido(String validade, DateTime hoje) {
+  final vencimento = DateTime.tryParse(validade);
+  if (vencimento == null) return false;
+  return _somenteData(vencimento).isBefore(_somenteData(hoje));
+}
+
+/// Valida o vínculo de um produto a um paciente.
+///
+/// Retorna `null` quando permitido, ou a mensagem exata da recusa.
+String? validarAplicacao({
+  required Produto produto,
+  required DateTime data,
+  required DateTime hoje,
+}) {
+  if (produtoVencido(produto.validade, hoje)) {
+    return 'Produto vencido — não pode ser vinculado.';
+  }
+  final vencimento = DateTime.tryParse(produto.validade);
+  if (vencimento != null && _somenteData(data).isAfter(_somenteData(vencimento))) {
+    return 'Produto vence antes da data da aplicação.';
+  }
+  if (_somenteData(data).isAfter(_somenteData(hoje))) {
+    return 'Data da aplicação não pode ser futura.';
+  }
+  return null;
 }
