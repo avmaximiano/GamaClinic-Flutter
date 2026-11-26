@@ -1,4 +1,5 @@
 /// Erros de domínio que a UI sabe traduzir em mensagem.
+library;
 
 /// Lançado quando a exclusão é barrada por histórico dependente.
 class DependenciaExistenteError implements Exception {
