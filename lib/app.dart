@@ -36,9 +36,11 @@ class ClinicaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: InicioPage(
-        controller: inicioController,
-        aoAbrirRota: (rota) => _abrir(context, rota),
+      home: Builder(
+        builder: (context) => InicioPage(
+          controller: inicioController,
+          aoAbrirRota: (rota) => _abrir(context, rota),
+        ),
       ),
       routes: rotas,
     );
