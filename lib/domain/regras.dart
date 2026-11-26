@@ -89,3 +89,48 @@ String? validarAplicacao({
   }
   return null;
 }
+
+bool _dataIsoValida(String texto) {
+  if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(texto)) return false;
+  final data = DateTime.tryParse(texto);
+  if (data == null) return false;
+  final iso = '${data.year.toString().padLeft(4, '0')}-'
+      '${data.month.toString().padLeft(2, '0')}-'
+      '${data.day.toString().padLeft(2, '0')}';
+  return iso == texto;
+}
+
+/// Valida o cadastro de paciente. Retorna `null` quando permitido.
+String? validarPaciente({required String nome}) {
+  if (nome.trim().isEmpty) return 'Informe o nome do paciente.';
+  return null;
+}
+
+/// Valida o cadastro de produto. Retorna `null` quando permitido.
+String? validarProduto({
+  required String nome,
+  required String lote,
+  required String validade,
+  required int? precoCentavos,
+}) {
+  if (nome.trim().isEmpty) return 'Informe o nome do produto.';
+  if (lote.trim().isEmpty) return 'Informe o lote.';
+  if (!_dataIsoValida(validade)) return 'Data de validade inválida.';
+  if (precoCentavos == null) return 'Informe o preço.';
+  return null;
+}
+
+/// Valida um agendamento. Retorna `null` quando permitido.
+String? validarAgendamento({
+  required DateTime dataHora,
+  required bool horarioOcupado,
+  required DateTime hoje,
+}) {
+  if (_somenteData(dataHora).isBefore(_somenteData(hoje))) {
+    return 'Agendamento não pode ser no passado.';
+  }
+  if (horarioOcupado) {
+    return 'Já existe agendamento nesse horário para este paciente.';
+  }
+  return null;
+}
