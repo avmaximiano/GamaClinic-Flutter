@@ -23,18 +23,19 @@ o app mostra isso em vez de esconder o produto.
 
 ## Estado atual
 
-15 de 18 tarefas do plano concluídas.
+16 de 18 tarefas do plano concluídas.
 
 | Pronto | Falta |
 |---|---|
-| Toolchain Docker + APK de fumaça | Tela de vincular produto |
-| Modelos, preço em centavos, validade, validações | Seed de demonstração |
-| SQLite v1 + os 4 repositórios | Build de release e roteiro |
+| Toolchain Docker + APK de fumaça | Seed de demonstração |
+| Modelos, preço em centavos, validade, validações | Build de release e roteiro |
+| SQLite v1 + os 4 repositórios | |
 | Shell do app, tema, rotas, contadores do Início | |
 | Tela de pacientes completa | |
 | Detalhe do paciente: histórico de agendamentos e aplicações | |
 | Agenda agrupada por dia com novo agendamento | |
 | Produtos: lista com selo de vencido, cadastro, edição e exclusão | |
+| Vincular produto: vencidos visíveis e bloqueados, data histórica e observação | |
 
 Plano completo em `docs/superpowers/plans/2026-11-26-app-clinica.md` e desenho em
 `docs/superpowers/specs/2026-11-26-clinica-app-design.md`.
@@ -73,7 +74,7 @@ lib/
     pacientes_repo.dart  produtos_repo.dart
     agendamentos_repo.dart  aplicacoes_repo.dart
   ui/
-    inicio/  pacientes/  widgets/
+    inicio/  pacientes/  produtos/  agendamentos/  vincular/  widgets/
 test/                    # mesmos eixos: domain/, data/, ui/
 tool/flutter.sh          # wrapper do toolchain em Docker
 ```
