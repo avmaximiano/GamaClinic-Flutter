@@ -8,6 +8,7 @@ import 'data/aplicacoes_repo.dart';
 import 'data/db.dart';
 import 'data/pacientes_repo.dart';
 import 'data/produtos_repo.dart';
+import 'data/seed.dart';
 import 'rotas.dart';
 import 'ui/inicio/inicio_controller.dart';
 import 'ui/pacientes/pacientes_controller.dart';
@@ -19,6 +20,9 @@ Future<void> main() async {
   await initializeDateFormatting('pt_BR');
 
   final db = await abrirBanco();
+  if (const bool.fromEnvironment('SEED')) {
+    await semearDemo(db);
+  }
 
   final pacientesRepo = PacientesRepo(db);
   final agendamentosRepo = AgendamentosRepo(db);
