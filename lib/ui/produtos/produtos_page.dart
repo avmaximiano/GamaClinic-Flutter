@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/modelos.dart';
 import '../../domain/regras.dart';
 import '../widgets/formatos.dart';
 import 'produto_form_page.dart';
@@ -19,6 +20,32 @@ class _ProdutosPageState extends State<ProdutosPage> {
   void initState() {
     super.initState();
     if (widget.controller.carregando) widget.controller.carregar();
+  }
+
+  Future<void> _confirmarExclusao(Produto produto) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('Excluir produto'),
+        content: Text('Excluir ${produto.nome}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(contexto).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(contexto).pop(true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true || !mounted) return;
+    final erro = await widget.controller.excluir(produto.id!);
+    if (!mounted) return;
+    if (erro != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro)));
+    }
   }
 
   @override
@@ -42,16 +69,30 @@ class _ProdutosPageState extends State<ProdutosPage> {
               final produto = controller.lista[indice];
               return ListTile(
                 key: Key('produto-${produto.id}'),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(builder: (_) => ProdutoFormPage(
+                    controller: controller, produto: produto,
+                  )),
+                ),
                 title: Text(produto.nome),
                 subtitle: Text('Lote: ${produto.lote}\n'
                     'Validade: ${formatarDataBr(produto.validade)}\n'
                     '${formatarPreco(produto.precoCentavos)}'),
-                trailing: controller.vencido(produto)
-                    ? Chip(
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (controller.vencido(produto))
+                      Chip(
                         label: Text('VENCIDO', style: TextStyle(color: Colors.red.shade900)),
                         backgroundColor: Colors.red.shade100,
-                      )
-                    : null,
+                      ),
+                    IconButton(
+                      tooltip: 'Excluir',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _confirmarExclusao(produto),
+                    ),
+                  ],
+                ),
               );
             },
           );

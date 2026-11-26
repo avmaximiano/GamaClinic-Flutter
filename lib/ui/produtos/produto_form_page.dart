@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/agendamentos_repo.dart';
+import '../../domain/modelos.dart';
+import '../../domain/regras.dart';
 import '../widgets/formatos.dart';
 import 'produtos_controller.dart';
 
 class ProdutoFormPage extends StatefulWidget {
-  const ProdutoFormPage({super.key, required this.controller});
+  const ProdutoFormPage({super.key, required this.controller, this.produto});
 
   final ProdutosController controller;
+  final Produto? produto;
 
   @override
   State<ProdutoFormPage> createState() => _ProdutoFormPageState();
@@ -20,6 +23,17 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
   final _preco = TextEditingController();
   String? _validade;
   bool _salvando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final produto = widget.produto;
+    if (produto == null) return;
+    _nome.text = produto.nome;
+    _lote.text = produto.lote;
+    _validade = produto.validade;
+    _preco.text = formatarPreco(produto.precoCentavos).replaceFirst('R\$ ', '');
+  }
 
   @override
   void dispose() {
@@ -44,6 +58,7 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
   Future<void> _salvar() async {
     setState(() => _salvando = true);
     final erro = await widget.controller.salvar(
+      existente: widget.produto,
       nome: _nome.text,
       lote: _lote.text,
       validade: _validade ?? '',
@@ -63,7 +78,7 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Novo produto')),
+      appBar: AppBar(title: Text(widget.produto == null ? 'Novo produto' : 'Editar produto')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

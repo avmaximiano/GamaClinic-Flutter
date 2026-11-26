@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:clinica_app/data/db.dart';
+import 'package:clinica_app/domain/modelos.dart';
 import 'package:clinica_app/data/produtos_repo.dart';
 import 'package:clinica_app/ui/produtos/produtos_controller.dart';
 
@@ -22,6 +23,60 @@ void main() {
   tearDown(() async {
     controller.dispose();
     await db.close();
+  });
+
+  test('salvar com produto existente atualiza em vez de criar', () async {
+    await repo.criar(const Produto(nome: 'Original', lote: 'L1',
+        validade: '2027-01-01', precoCentavos: 1000,
+        criadoEm: '2026-01-01T10:00:00'));
+    final existente = (await repo.listar()).single;
+    expect(await controller.salvar(existente: existente, nome: 'Corrigido',
+        lote: 'L2', validade: '2027-02-02', precoTexto: '1.234,56'), isNull);
+    final salvos = await repo.listar();
+    expect(salvos, hasLength(1));
+    expect(salvos.single.nome, 'Corrigido');
+    expect(salvos.single.lote, 'L2');
+    expect(salvos.single.validade, '2027-02-02');
+    expect(salvos.single.precoCentavos, 123456);
+    expect(controller.lista.single.toMap(), salvos.single.toMap());
+  });
+
+  test('editar mantém id e criadoEm originais', () async {
+    await repo.criar(const Produto(nome: 'Original', lote: 'L1',
+        validade: '2027-01-01', precoCentavos: 1000,
+        criadoEm: '2026-01-01T10:00:00'));
+    final existente = (await repo.listar()).single;
+    expect(await controller.salvar(existente: existente, nome: 'Editado',
+        lote: 'L2', validade: '2027-01-01', precoTexto: '25,90'), isNull);
+    final salvo = (await repo.listar()).single;
+    expect(salvo.id, existente.id);
+    expect(salvo.criadoEm, existente.criadoEm);
+    expect(salvo.precoCentavos, 2590);
+  });
+
+  test('excluir produto aplicado devolve a mensagem de dependência', () async {
+    final id = await repo.criar(const Produto(nome: 'Aplicado', lote: 'L1',
+        validade: '2027-01-01', precoCentavos: 1000,
+        criadoEm: '2026-01-01T10:00:00'));
+    final pacienteId = await db.insert('pacientes', {
+      'nome': 'Ana', 'criado_em': hoje.toIso8601String(),
+    });
+    await db.insert('aplicacoes', {
+      'paciente_id': pacienteId, 'produto_id': id, 'data': '2026-11-26',
+      'criado_em': hoje.toIso8601String(),
+    });
+    await controller.carregar();
+    expect(await controller.excluir(id),
+        'Produto já foi aplicado em paciente e não pode ser excluído.');
+    expect((await repo.listar()).single.id, id);
+    expect(controller.lista.single.id, id);
+  });
+
+  test('excluir propaga erros inesperados do repositório', () async {
+    // Tabela ausente provoca um erro real de banco, não uma dependência.
+    await db.execute('DROP TABLE aplicacoes');
+    await db.execute('DROP TABLE produtos');
+    await expectLater(controller.excluir(1), throwsA(isA<DatabaseException>()));
   });
 
   test('carregar pendente não notifica depois de dispose', () async {

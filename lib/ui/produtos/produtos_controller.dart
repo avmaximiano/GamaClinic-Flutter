@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/produtos_repo.dart';
+import '../../domain/erros.dart';
 import '../../domain/modelos.dart';
 import '../../domain/regras.dart';
 
@@ -27,9 +28,20 @@ class ProdutosController extends ChangeNotifier {
     if (!_descartado) notifyListeners();
   }
 
+  Future<String?> excluir(int id) async {
+    try {
+      await repo.excluir(id);
+    } on DependenciaExistenteError catch (erro) {
+      return erro.mensagem;
+    }
+    await carregar();
+    return null;
+  }
+
   bool vencido(Produto produto) => produtoVencido(produto.validade, agora());
 
   Future<String?> salvar({
+    Produto? existente,
     required String nome,
     required String lote,
     required String validade,
@@ -43,13 +55,19 @@ class ProdutosController extends ChangeNotifier {
       precoCentavos: centavos,
     );
     if (recusa != null) return recusa;
-    await repo.criar(Produto(
+    final produto = Produto(
+      id: existente?.id,
       nome: nome.trim(),
       lote: lote.trim(),
       validade: validade,
       precoCentavos: centavos!,
-      criadoEm: agora().toIso8601String(),
-    ));
+      criadoEm: existente?.criadoEm ?? agora().toIso8601String(),
+    );
+    if (existente == null) {
+      await repo.criar(produto);
+    } else {
+      await repo.atualizar(produto);
+    }
     await carregar();
     return null;
   }

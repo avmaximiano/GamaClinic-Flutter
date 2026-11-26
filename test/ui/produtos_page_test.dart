@@ -72,6 +72,105 @@ void main() {
     expect(find.textContaining('R\$ 1.234,56'), findsNWidgets(3));
   });
 
+  testWidgets('tocar no produto abre o formulário preenchido', (tester) async {
+    late Produto original;
+    await tester.runAsync(() async {
+      await repo.criar(const Produto(nome: 'Produto Teste', lote: 'L-123',
+          validade: '2027-01-01', precoCentavos: 123456,
+          criadoEm: '2026-01-01T10:00:00'));
+      original = (await repo.listar()).single;
+    });
+    await tester.pumpWidget(app());
+    await esperar(tester);
+    await tester.tap(find.text('Produto Teste'));
+    await esperar(tester);
+    expect(find.text('Editar produto'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('campo-nome')))
+        .controller!.text, original.nome);
+    expect(tester.widget<TextField>(find.byKey(const Key('campo-lote')))
+        .controller!.text, original.lote);
+    expect(find.text('01/01/2027'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('campo-preco')))
+        .controller!.text, '1.234,56');
+    // Salvar sem mexer no preço deve aceitar o valor formatado.
+    await tester.enterText(find.byKey(const Key('campo-lote')), 'L-corrigido');
+    await tester.tap(find.text('Salvar'));
+    await esperar(tester);
+    await esperar(tester);
+    expect(find.text('Editar produto'), findsNothing);
+    var salvos = (await tester.runAsync(() => repo.listar()))!;
+    expect(salvos, hasLength(1));
+    expect(salvos.single.id, original.id);
+    expect(salvos.single.criadoEm, original.criadoEm);
+    expect(salvos.single.lote, 'L-corrigido');
+    expect(salvos.single.precoCentavos, 123456);
+    await tester.tap(find.text('Produto Teste'));
+    await esperar(tester);
+    await tester.enterText(find.byKey(const Key('campo-preco')), '25,90');
+    await tester.tap(find.text('Salvar'));
+    await esperar(tester);
+    await esperar(tester);
+    expect(find.text('Editar produto'), findsNothing);
+    salvos = (await tester.runAsync(() => repo.listar()))!;
+    expect(salvos, hasLength(1));
+    expect(salvos.single.precoCentavos, 2590);
+    expect(find.textContaining('R\$ 25,90'), findsOneWidget);
+  });
+
+  testWidgets('excluir com confirmação remove da lista', (tester) async {
+    await tester.runAsync(() => repo.criar(const Produto(nome: 'Por engano',
+        lote: 'L1', validade: '2027-01-01', precoCentavos: 1000,
+        criadoEm: '2026-01-01T10:00:00')));
+    await tester.pumpWidget(app());
+    await esperar(tester);
+    await tester.tap(find.byTooltip('Excluir'));
+    await esperar(tester);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Excluir Por engano?'), findsOneWidget);
+    expect((await tester.runAsync(() => repo.listar()))!, hasLength(1));
+    await tester.tap(find.text('Cancelar'));
+    await esperar(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Por engano'), findsOneWidget);
+    await tester.tap(find.byTooltip('Excluir'));
+    await esperar(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+    await esperar(tester);
+    await esperar(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Por engano'), findsNothing);
+    expect(find.text('Nenhum produto cadastrado.'), findsOneWidget);
+    expect(await tester.runAsync(() => repo.listar()), isEmpty);
+  });
+
+  testWidgets('exclusão bloqueada mostra a mensagem em SnackBar', (tester) async {
+    late int id;
+    await tester.runAsync(() async {
+      id = await repo.criar(const Produto(nome: 'Aplicado', lote: 'L1',
+          validade: '2027-01-01', precoCentavos: 1000,
+          criadoEm: '2026-01-01T10:00:00'));
+      final pacienteId = await db.insert('pacientes', {
+        'nome': 'Ana', 'criado_em': hoje.toIso8601String(),
+      });
+      await db.insert('aplicacoes', {
+        'paciente_id': pacienteId, 'produto_id': id, 'data': '2026-11-26',
+        'criado_em': hoje.toIso8601String(),
+      });
+    });
+    await tester.pumpWidget(app());
+    await esperar(tester);
+    await tester.tap(find.byTooltip('Excluir'));
+    await esperar(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Excluir'));
+    await esperar(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.text(
+        'Produto já foi aplicado em paciente e não pode ser excluído.')), findsOneWidget);
+    expect(find.text('Aplicado'), findsOneWidget);
+    expect((await tester.runAsync(() => repo.listar()))!.single.id, id);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('estado vazio e cadastro por formulário com validade e preço', (tester) async {
     await tester.pumpWidget(app());
     await esperar(tester);
