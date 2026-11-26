@@ -12,6 +12,8 @@ import 'ui/pacientes/paciente_detalhe_page.dart';
 import 'ui/pacientes/paciente_form_page.dart';
 import 'ui/pacientes/pacientes_controller.dart';
 import 'ui/pacientes/pacientes_page.dart';
+import 'ui/produtos/produtos_controller.dart';
+import 'ui/produtos/produtos_page.dart';
 
 /// Rotas do app, montadas fora do `main()` para poderem ser exercitadas em teste.
 ///
@@ -25,6 +27,14 @@ Map<String, WidgetBuilder> montarRotas({
   required ProdutosRepo produtosRepo,
 }) {
   return {
+    '/produtos': (_) => ChangeNotifierProvider(
+          create: (_) => ProdutosController(produtosRepo),
+          child: Builder(
+            builder: (context) => ProdutosPage(
+              controller: context.read<ProdutosController>(),
+            ),
+          ),
+        ),
     '/agendamentos': (_) => ChangeNotifierProvider(
           create: (_) => AgendamentosController(agendamentosRepo, pacientesRepo),
           child: Builder(
