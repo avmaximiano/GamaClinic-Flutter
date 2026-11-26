@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'data/agendamentos_repo.dart';
 import 'data/aplicacoes_repo.dart';
 import 'data/pacientes_repo.dart';
 import 'data/produtos_repo.dart';
 import 'domain/modelos.dart';
+import 'ui/agendamentos/agendamentos_controller.dart';
+import 'ui/agendamentos/agendamentos_page.dart';
 import 'ui/pacientes/paciente_detalhe_page.dart';
 import 'ui/pacientes/paciente_form_page.dart';
 import 'ui/pacientes/pacientes_controller.dart';
@@ -22,6 +25,14 @@ Map<String, WidgetBuilder> montarRotas({
   required ProdutosRepo produtosRepo,
 }) {
   return {
+    '/agendamentos': (_) => ChangeNotifierProvider(
+          create: (_) => AgendamentosController(agendamentosRepo, pacientesRepo),
+          child: Builder(
+            builder: (context) => AgendamentosPage(
+              controller: context.read<AgendamentosController>(),
+            ),
+          ),
+        ),
     '/pacientes': (context) => PacientesPage(
           controller: pacientesController,
           aoAbrirPaciente: (paciente) =>
