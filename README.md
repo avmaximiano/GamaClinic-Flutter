@@ -23,11 +23,11 @@ o app mostra isso em vez de esconder o produto.
 
 ## Estado atual
 
-17 de 18 tarefas do plano concluídas.
+18 de 18 tarefas do plano concluídas.
 
 | Pronto | Falta |
 |---|---|
-| Toolchain Docker + APK de fumaça | Build de release e roteiro |
+| Toolchain Docker + APK de fumaça | Verificação no aparelho (S25 FE) |
 | Modelos, preço em centavos, validade, validações | |
 | SQLite v1 + os 4 repositórios | |
 | Shell do app, tema, rotas, contadores do Início | |
@@ -37,6 +37,7 @@ o app mostra isso em vez de esconder o produto.
 | Produtos: lista com selo de vencido, cadastro, edição e exclusão | |
 | Vincular produto: vencidos visíveis e bloqueados, data histórica e observação | |
 | Seed de demonstração idempotente (5 pacientes, 6 produtos, 3 agendamentos, 2 aplicações — nomes fictícios, LGPD) | |
+| APK de release com seed (`--dart-define=SEED=true`), sem permissão de internet, e roteiro da demo (`docs/demo-roteiro.md`) | |
 
 Plano completo em `docs/superpowers/plans/2026-11-26-app-clinica.md` e desenho em
 `docs/superpowers/specs/2026-11-26-clinica-app-design.md`.
