@@ -23,12 +23,12 @@ o app mostra isso em vez de esconder o produto.
 
 ## Estado atual
 
-16 de 18 tarefas do plano concluídas.
+17 de 18 tarefas do plano concluídas.
 
 | Pronto | Falta |
 |---|---|
-| Toolchain Docker + APK de fumaça | Seed de demonstração |
-| Modelos, preço em centavos, validade, validações | Build de release e roteiro |
+| Toolchain Docker + APK de fumaça | Build de release e roteiro |
+| Modelos, preço em centavos, validade, validações | |
 | SQLite v1 + os 4 repositórios | |
 | Shell do app, tema, rotas, contadores do Início | |
 | Tela de pacientes completa | |
@@ -36,6 +36,7 @@ o app mostra isso em vez de esconder o produto.
 | Agenda agrupada por dia com novo agendamento | |
 | Produtos: lista com selo de vencido, cadastro, edição e exclusão | |
 | Vincular produto: vencidos visíveis e bloqueados, data histórica e observação | |
+| Seed de demonstração idempotente (5 pacientes, 6 produtos, 3 agendamentos, 2 aplicações — nomes fictícios, LGPD) | |
 
 Plano completo em `docs/superpowers/plans/2026-11-26-app-clinica.md` e desenho em
 `docs/superpowers/specs/2026-11-26-clinica-app-design.md`.
