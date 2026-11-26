@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:clinica_app/data/db.dart';
 import 'package:clinica_app/data/pacientes_repo.dart';
+import 'package:clinica_app/domain/modelos.dart';
 import 'package:clinica_app/ui/pacientes/pacientes_controller.dart';
 import 'package:clinica_app/ui/pacientes/pacientes_page.dart';
 
@@ -54,6 +55,24 @@ void main() {
 
     expect(find.text('Bruno Souza'), findsOneWidget);
     expect(find.text('Ana Carla'), findsNothing);
+  });
+
+  testWidgets('tocar no paciente abre o detalhe', (tester) async {
+    Paciente? aberto;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PacientesPage(
+          controller: controller,
+          aoAbrirPaciente: (paciente) => aberto = paciente,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('paciente-1')));
+    await tester.pump();
+
+    expect(aberto?.nome, 'Ana Carla');
   });
 
   testWidgets('lista vazia mostra texto de vazio', (tester) async {

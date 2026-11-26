@@ -6,9 +6,17 @@ import 'pacientes_controller.dart';
 
 /// Lista de pacientes com busca, edição e exclusão.
 class PacientesPage extends StatefulWidget {
-  const PacientesPage({super.key, required this.controller});
+  const PacientesPage({
+    super.key,
+    required this.controller,
+    this.aoAbrirPaciente,
+  });
 
   final PacientesController controller;
+
+  /// Abre o detalhe do paciente. Sem callback, o toque cai no formulário de
+  /// edição (comportamento anterior à tela de detalhe).
+  final void Function(Paciente paciente)? aoAbrirPaciente;
 
   @override
   State<PacientesPage> createState() => _PacientesPageState();
@@ -101,7 +109,14 @@ class _PacientesPageState extends State<PacientesPage> {
                       leading: const CircleAvatar(child: Icon(Icons.person)),
                       title: Text(paciente.nome),
                       subtitle: Text(paciente.telefone ?? 'sem telefone'),
-                      onTap: () => _abrirFormulario(paciente),
+                      onTap: () {
+                        final aoAbrir = widget.aoAbrirPaciente;
+                        if (aoAbrir != null) {
+                          aoAbrir(paciente);
+                          return;
+                        }
+                        _abrirFormulario(paciente);
+                      },
                       trailing: IconButton(
                         tooltip: 'Excluir',
                         icon: const Icon(Icons.delete_outline),

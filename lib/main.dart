@@ -4,12 +4,13 @@ import 'package:intl/intl.dart';
 
 import 'app.dart';
 import 'data/agendamentos_repo.dart';
+import 'data/aplicacoes_repo.dart';
 import 'data/db.dart';
 import 'data/pacientes_repo.dart';
 import 'data/produtos_repo.dart';
+import 'rotas.dart';
 import 'ui/inicio/inicio_controller.dart';
 import 'ui/pacientes/pacientes_controller.dart';
-import 'ui/pacientes/pacientes_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,10 +21,14 @@ Future<void> main() async {
   final db = await abrirBanco();
 
   final pacientesRepo = PacientesRepo(db);
+  final agendamentosRepo = AgendamentosRepo(db);
+  final produtosRepo = ProdutosRepo(db);
+  final aplicacoesRepo = AplicacoesRepo(db);
+
   final inicioController = InicioController(
     pacientesRepo: pacientesRepo,
-    agendamentosRepo: AgendamentosRepo(db),
-    produtosRepo: ProdutosRepo(db),
+    agendamentosRepo: agendamentosRepo,
+    produtosRepo: produtosRepo,
   );
   await inicioController.carregar();
 
@@ -32,9 +37,13 @@ Future<void> main() async {
   runApp(
     ClinicaApp(
       inicioController: inicioController,
-      rotas: {
-        '/pacientes': (_) => PacientesPage(controller: pacientesController),
-      },
+      rotas: montarRotas(
+        pacientesRepo: pacientesRepo,
+        pacientesController: pacientesController,
+        agendamentosRepo: agendamentosRepo,
+        aplicacoesRepo: aplicacoesRepo,
+        produtosRepo: produtosRepo,
+      ),
     ),
   );
 }
