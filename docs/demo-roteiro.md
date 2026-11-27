@@ -21,7 +21,9 @@ A instalação e a verificação no S25 FE ficam com o Alex.
    Carla Demonstração Alves, Diego Fictício Rocha e Elisa Amostra Dias.
 2. Cadastre um novo paciente fictício, por exemplo, “Fabio Demo”, e salve.
 3. Crie um agendamento para amanhã para Fabio Demo, escolhendo um horário futuro,
-   e confira o registro na agenda.
+   e confira o registro na agenda. Volte ao Início: o contador e o card "Agendamentos hoje" já
+   aparecem atualizados ao voltar; toque no card para abrir a lista do dia (dali se chega ao
+   paciente e ao vínculo de produto).
 4. Abra o detalhe de Fabio Demo na lista de pacientes.
 5. Toque em “Vincular produto”. **Destaque que o produto vencido continua visível,
    desabilitado, com o selo “VENCIDO — não pode ser vinculado”; ele não some da lista.**

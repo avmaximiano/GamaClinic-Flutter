@@ -9,6 +9,9 @@ paciente real.
 
 ## O que o app faz
 
+- **Início** — contadores de pacientes, agendamentos de hoje e produtos vencidos, atualizados ao
+  voltar de outra tela ou do segundo plano. O card "Agendamentos hoje" abre a lista do dia, de onde
+  se entra no paciente ou se vai direto ao vínculo de produto.
 - **Pacientes** — cadastro, lista, busca por nome (ignora acento e maiúsculas), edição e
   exclusão protegida por histórico.
 - **Agendamentos** — por paciente, com data e hora, sem duplicar o mesmo horário do mesmo
