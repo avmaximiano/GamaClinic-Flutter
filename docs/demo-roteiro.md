@@ -32,10 +32,12 @@ A instalação e a verificação no S25 FE ficam com o Alex.
    O que dizer: “Vence hoje ainda vale; vencido desde ontem não pode ser vinculado.
    A tela mostra essa restrição em vez de esconder o produto.”
 
-6. Vincule um produto válido a Fabio Demo, preenchendo os campos solicitados,
-   e mostre o registro no histórico do paciente. Volte à lista de pacientes,
-   tente excluí-lo e confirme a tentativa: mostre a recusa explicada pela
-   existência de histórico (o agendamento e o vínculo são preservados).
+6. Vincule um produto válido a Fabio Demo, escolhendo a **quantidade** (padrão 1) e preenchendo os
+   demais campos. Mostre o registro no histórico com a quantidade e volte a Produtos para mostrar
+   que o saldo já vem descontado. Para exibir o bloqueio por falta de estoque, edite um produto e
+   zere a quantidade: ele continua na lista de vínculo com "SEM ESTOQUE — não pode ser vinculado",
+   desabilitado. Volte à lista de pacientes, tente excluí-lo e confirme a tentativa: mostre a
+   recusa explicada pela existência de histórico (o agendamento e o vínculo são preservados).
 
 ## LGPD
 
