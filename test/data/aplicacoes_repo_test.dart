@@ -33,6 +33,7 @@ void main() {
   Future<Produto> criarProduto(String validade) async {
     final id = await produtos.criar(Produto(
       nome: 'Ácido',
+      quantidadeEmEstoque: 10,
       lote: 'L-1',
       validade: validade,
       precoCentavos: 15000,
@@ -45,7 +46,7 @@ void main() {
     final vencido = await criarProduto('2026-11-25');
 
     await expectLater(
-      repo.criar(pacienteId: ana, produto: vencido, data: hoje),
+      repo.criar(quantidade: 1, pacienteId: ana, produto: vencido, data: hoje),
       throwsA(isA<ProdutoVencidoError>()),
     );
   });
@@ -55,6 +56,7 @@ void main() {
 
     await expectLater(
       repo.criar(
+        quantidade: 1,
         pacienteId: ana,
         produto: valido,
         data: DateTime(2026, 11, 27),
@@ -67,6 +69,7 @@ void main() {
     final venceHoje = await criarProduto('2026-11-26');
 
     final id = await repo.criar(
+      quantidade: 1,
       pacienteId: ana,
       produto: venceHoje,
       data: hoje,
@@ -77,8 +80,8 @@ void main() {
 
   test('listarPorPaciente devolve só as do paciente', () async {
     final produto = await criarProduto('2027-01-01');
-    await repo.criar(pacienteId: ana, produto: produto, data: hoje);
-    await repo.criar(pacienteId: bruno, produto: produto, data: hoje);
+    await repo.criar(quantidade: 1, pacienteId: ana, produto: produto, data: hoje);
+    await repo.criar(quantidade: 1, pacienteId: bruno, produto: produto, data: hoje);
 
     final daAna = await repo.listarPorPaciente(ana);
     expect(daAna.length, 1);
@@ -88,7 +91,7 @@ void main() {
 
   test('excluir produto aplicado lança DependenciaExistenteError', () async {
     final produto = await criarProduto('2027-01-01');
-    await repo.criar(pacienteId: ana, produto: produto, data: hoje);
+    await repo.criar(quantidade: 1, pacienteId: ana, produto: produto, data: hoje);
 
     await expectLater(
       produtos.excluir(produto.id!),
@@ -99,6 +102,7 @@ void main() {
   test('observação é persistida', () async {
     final produto = await criarProduto('2027-01-01');
     await repo.criar(
+      quantidade: 1,
       pacienteId: ana,
       produto: produto,
       data: hoje,

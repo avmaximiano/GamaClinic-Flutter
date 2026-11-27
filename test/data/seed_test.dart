@@ -63,6 +63,8 @@ void main() {
       '2026-11-26', '2026-10-27', '2026-07-29',
     ];
     expect(dados[1].map((p) => p['validade']), validades);
+    expect(dados[1].map((p) => p['quantidade_em_estoque']), [8, 7, 12, 5, 6, 20]);
+    expect(dados[3].map((a) => a['quantidade']), [2, 1]);
     for (var i = 0; i < dados[1].length; i++) {
       expect(produtoVencido(validades[i], instante), i >= 4);
       expect(dados[1][i]['preco_centavos'], isA<int>());

@@ -21,6 +21,7 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
   final _nome = TextEditingController();
   final _lote = TextEditingController();
   final _preco = TextEditingController();
+  final _quantidade = TextEditingController(text: '0');
   String? _validade;
   bool _salvando = false;
 
@@ -31,6 +32,7 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
     if (produto == null) return;
     _nome.text = produto.nome;
     _lote.text = produto.lote;
+    _quantidade.text = produto.quantidadeEmEstoque.toString();
     _validade = produto.validade;
     _preco.text = formatarPreco(produto.precoCentavos).replaceFirst('R\$ ', '');
   }
@@ -40,6 +42,7 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
     _nome.dispose();
     _lote.dispose();
     _preco.dispose();
+    _quantidade.dispose();
     super.dispose();
   }
 
@@ -63,6 +66,7 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
       lote: _lote.text,
       validade: _validade ?? '',
       precoTexto: _preco.text,
+      quantidadeTexto: _quantidade.text,
     );
     if (!mounted) return;
     setState(() => _salvando = false);
@@ -115,6 +119,15 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
             // Preserva separadores (e sinal) para o domínio recusar entradas
             // inválidas, em vez de reinterpretar 12.5 como outro valor.
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))],
+          ),
+          const SizedBox(height: 20),
+          TextField(
+            key: const Key('campo-quantidade-estoque'),
+            controller: _quantidade,
+            enabled: !_salvando,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Quantidade em estoque', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(

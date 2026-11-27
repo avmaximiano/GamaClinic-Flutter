@@ -273,7 +273,7 @@ class _ItemAplicacao extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.medication_outlined),
       title: Text(produto?.nome ?? 'Produto #${aplicacao.produtoId}'),
-      subtitle: produto == null ? null : Text('Lote ${produto!.lote}'),
+      subtitle: Text('Lote ${produto?.lote ?? "—"} — ${aplicacao.quantidade} un.'),
       trailing: Text(formatarDataBr(aplicacao.data)),
     );
   }

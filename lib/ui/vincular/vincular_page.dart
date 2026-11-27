@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/agendamentos_repo.dart' show formatarData;
 import '../../domain/modelos.dart';
+import '../../domain/regras.dart';
 import '../widgets/formatos.dart';
 import 'vincular_controller.dart';
 
@@ -17,6 +18,7 @@ class VincularPage extends StatefulWidget {
 
 class _VincularPageState extends State<VincularPage> {
   final _observacoes = TextEditingController();
+  final _quantidade = TextEditingController(text: '1');
   late String _data;
   bool _salvando = false;
 
@@ -30,6 +32,7 @@ class _VincularPageState extends State<VincularPage> {
   @override
   void dispose() {
     _observacoes.dispose();
+    _quantidade.dispose();
     super.dispose();
   }
 
@@ -56,6 +59,7 @@ class _VincularPageState extends State<VincularPage> {
         pacienteId: widget.paciente.id!,
         produto: produto,
         data: DateTime.parse(_data),
+        quantidadeTexto: _quantidade.text,
         observacoes: _observacoes.text.isEmpty ? null : _observacoes.text,
       );
       if (!mounted) return;
@@ -79,7 +83,9 @@ class _VincularPageState extends State<VincularPage> {
         builder: (context, _) {
           final selecionado = controller.selecionado;
           final podeSalvar = !_salvando && selecionado != null &&
-              !controller.vencido(selecionado);
+              validarAplicacao(produto: selecionado, data: DateTime.parse(_data),
+                hoje: controller.agora()) == null &&
+              controller.quantidadeOk(selecionado, _quantidade.text);
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -94,10 +100,15 @@ class _VincularPageState extends State<VincularPage> {
                 for (final produto in controller.produtos)
                   ListTile(
                     key: Key('produto-${produto.id}'),
-                    enabled: !controller.vencido(produto) && !_salvando,
+                    enabled: !controller.vencido(produto) &&
+                        produto.quantidadeEmEstoque > 0 && !_salvando,
                     selected: selecionado?.id == produto.id,
-                    onTap: controller.vencido(produto) || _salvando
-                        ? null : () => controller.selecionar(produto),
+                    onTap: controller.vencido(produto) ||
+                        produto.quantidadeEmEstoque == 0 || _salvando
+                        ? null : () {
+                          _quantidade.text = '1';
+                          controller.selecionar(produto);
+                        },
                     leading: Icon(selecionado?.id == produto.id
                         ? Icons.radio_button_checked : Icons.radio_button_unchecked),
                     title: Text(produto.nome),
@@ -105,6 +116,10 @@ class _VincularPageState extends State<VincularPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Lote: ${produto.lote} — Validade: ${formatarDataBr(produto.validade)}'),
+                        Text('Estoque: ${produto.quantidadeEmEstoque} un.'),
+                        if (produto.quantidadeEmEstoque == 0)
+                          Text('SEM ESTOQUE — não pode ser vinculado',
+                            style: TextStyle(color: Theme.of(context).colorScheme.error)),
                         if (controller.vencido(produto))
                           Text('VENCIDO — não pode ser vinculado',
                             style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -118,6 +133,14 @@ class _VincularPageState extends State<VincularPage> {
                 subtitle: Text(formatarDataBr(_data)),
                 trailing: const Icon(Icons.calendar_today_outlined),
                 onTap: _salvando ? null : _escolherData,
+              ),
+              TextField(
+                key: const Key('campo-quantidade'),
+                controller: _quantidade,
+                enabled: !_salvando,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Quantidade'),
+                onChanged: (_) => setState(() {}),
               ),
               TextField(
                 controller: _observacoes,

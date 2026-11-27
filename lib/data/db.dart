@@ -2,7 +2,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 /// Versão atual do schema do app. Subir junto com um novo `onUpgrade`.
-const int versaoSchema = 1;
+const int versaoSchema = 2;
 
 /// Abre o banco do app.
 ///
@@ -34,6 +34,7 @@ Future<Database> abrirBanco({String? caminho}) async {
           lote           TEXT    NOT NULL,
           validade       TEXT    NOT NULL,
           preco_centavos INTEGER NOT NULL CHECK (preco_centavos >= 0),
+          quantidade_em_estoque INTEGER NOT NULL DEFAULT 0 CHECK (quantidade_em_estoque >= 0),
           criado_em      TEXT    NOT NULL
         )
       ''');
@@ -56,6 +57,7 @@ Future<Database> abrirBanco({String? caminho}) async {
           id          INTEGER PRIMARY KEY AUTOINCREMENT,
           paciente_id INTEGER NOT NULL REFERENCES pacientes(id) ON DELETE RESTRICT,
           produto_id  INTEGER NOT NULL REFERENCES produtos(id) ON DELETE RESTRICT,
+          quantidade  INTEGER NOT NULL DEFAULT 1 CHECK (quantidade >= 1),
           data        TEXT    NOT NULL,
           observacoes TEXT,
           criado_em   TEXT    NOT NULL
@@ -66,7 +68,12 @@ Future<Database> abrirBanco({String? caminho}) async {
       );
     },
     onUpgrade: (db, anterior, nova) async {
-      // v1 é a versão inicial: nada a migrar.
+      if (anterior < 2) {
+        await db.execute('ALTER TABLE produtos ADD COLUMN quantidade_em_estoque '
+            'INTEGER NOT NULL DEFAULT 0 CHECK (quantidade_em_estoque >= 0)');
+        await db.execute('ALTER TABLE aplicacoes ADD COLUMN quantidade '
+            'INTEGER NOT NULL DEFAULT 1 CHECK (quantidade >= 1)');
+      }
     },
   );
 }

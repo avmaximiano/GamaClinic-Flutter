@@ -46,6 +46,7 @@ class ProdutosController extends ChangeNotifier {
     required String lote,
     required String validade,
     required String precoTexto,
+    required String quantidadeTexto,
   }) async {
     final centavos = parsePrecoCentavos(precoTexto);
     final recusa = validarProduto(
@@ -55,12 +56,15 @@ class ProdutosController extends ChangeNotifier {
       precoCentavos: centavos,
     );
     if (recusa != null) return recusa;
+    final quantidade = parseQuantidade(quantidadeTexto);
+    if (quantidade == null) return 'Informe a quantidade em estoque.';
     final produto = Produto(
       id: existente?.id,
       nome: nome.trim(),
       lote: lote.trim(),
       validade: validade,
       precoCentavos: centavos!,
+      quantidadeEmEstoque: quantidade,
       criadoEm: existente?.criadoEm ?? agora().toIso8601String(),
     );
     if (existente == null) {

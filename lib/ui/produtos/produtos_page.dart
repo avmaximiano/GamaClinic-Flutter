@@ -75,9 +75,18 @@ class _ProdutosPageState extends State<ProdutosPage> {
                   )),
                 ),
                 title: Text(produto.nome),
-                subtitle: Text('Lote: ${produto.lote}\n'
-                    'Validade: ${formatarDataBr(produto.validade)}\n'
-                    '${formatarPreco(produto.precoCentavos)}'),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Lote: ${produto.lote}\n'
+                        'Validade: ${formatarDataBr(produto.validade)}\n'
+                        '${formatarPreco(produto.precoCentavos)}'),
+                    Text(produto.quantidadeEmEstoque == 0 ? 'Sem estoque'
+                        : 'Estoque: ${produto.quantidadeEmEstoque} un.',
+                      style: produto.quantidadeEmEstoque == 0
+                          ? TextStyle(color: Theme.of(context).colorScheme.error) : null),
+                  ],
+                ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

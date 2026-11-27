@@ -44,18 +44,19 @@ Future<void> semearDemo(Database db, {DateTime Function()? agora}) async {
 
     final produtosSalvos = <Produto>[];
     for (final dados in [
-      ('Toxina Botulínica 100U', 'L-1001', 180, 80000),
-      ('Ácido Hialurônico 1ml', 'L-1002', 90, 45000),
-      ('Colágeno 5ml', 'L-1003', 400, 30000),
-      ('Vitamina C 10ml', 'L-1004', 0, 5000),
-      ('Anestésico Tópico 30g', 'L-1005', -30, 3500),
-      ('Soro Fisiológico 500ml', 'L-1006', -120, 1500),
+      ('Toxina Botulínica 100U', 'L-1001', 180, 80000, 10),
+      ('Ácido Hialurônico 1ml', 'L-1002', 90, 45000, 8),
+      ('Colágeno 5ml', 'L-1003', 400, 30000, 12),
+      ('Vitamina C 10ml', 'L-1004', 0, 5000, 5),
+      ('Anestésico Tópico 30g', 'L-1005', -30, 3500, 6),
+      ('Soro Fisiológico 500ml', 'L-1006', -120, 1500, 20),
     ]) {
       final produto = Produto(
         nome: dados.$1,
         lote: dados.$2,
         validade: formatarData(dia(dados.$3)),
         precoCentavos: dados.$4,
+        quantidadeEmEstoque: dados.$5,
         criadoEm: criadoEm,
       );
       final id = await produtos.criar(produto);
@@ -79,12 +80,14 @@ Future<void> semearDemo(Database db, {DateTime Function()? agora}) async {
     await aplicacoes.criar(
       pacienteId: pacientesIds[0],
       produto: produtosSalvos[0],
+      quantidade: 2,
       data: dia(-7),
       observacoes: 'Aplicação fictícia A — demo.',
     );
     await aplicacoes.criar(
       pacienteId: pacientesIds[1],
       produto: produtosSalvos[1],
+      quantidade: 1,
       data: dia(-3),
       observacoes: 'Aplicação fictícia B — demo.',
     );
@@ -97,6 +100,11 @@ class _BancoTransacao implements Database {
   _BancoTransacao(this.transacao);
 
   final Transaction transacao;
+
+  // Reutiliza a transação externa: não abre transação aninhada no seed.
+  @override
+  Future<T> transaction<T>(Future<T> Function(Transaction txn) action,
+          {bool? exclusive}) => action(transacao);
 
   @override
   Future<int> insert(

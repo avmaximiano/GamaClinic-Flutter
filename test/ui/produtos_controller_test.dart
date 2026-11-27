@@ -30,7 +30,7 @@ void main() {
         validade: '2027-01-01', precoCentavos: 1000,
         criadoEm: '2026-01-01T10:00:00'));
     final existente = (await repo.listar()).single;
-    expect(await controller.salvar(existente: existente, nome: 'Corrigido',
+    expect(await controller.salvar(quantidadeTexto: '1', existente: existente, nome: 'Corrigido',
         lote: 'L2', validade: '2027-02-02', precoTexto: '1.234,56'), isNull);
     final salvos = await repo.listar();
     expect(salvos, hasLength(1));
@@ -46,7 +46,7 @@ void main() {
         validade: '2027-01-01', precoCentavos: 1000,
         criadoEm: '2026-01-01T10:00:00'));
     final existente = (await repo.listar()).single;
-    expect(await controller.salvar(existente: existente, nome: 'Editado',
+    expect(await controller.salvar(quantidadeTexto: '1', existente: existente, nome: 'Editado',
         lote: 'L2', validade: '2027-01-01', precoTexto: '25,90'), isNull);
     final salvo = (await repo.listar()).single;
     expect(salvo.id, existente.id);
@@ -88,7 +88,7 @@ void main() {
 
   test('salvar com preço inválido devolve "Informe o preço." e não grava', () async {
     for (final preco in ['', 'abc', '12.5', '-3,00']) {
-      expect(await controller.salvar(nome: 'Produto Teste', lote: 'L1',
+      expect(await controller.salvar(quantidadeTexto: '1', nome: 'Produto Teste', lote: 'L1',
           validade: '2027-01-01', precoTexto: preco), 'Informe o preço.');
     }
     expect(await repo.listar(), isEmpty);
@@ -96,7 +96,7 @@ void main() {
   });
 
   test('salvar converte "1.234,56" em 123456 centavos', () async {
-    expect(await controller.salvar(nome: 'Produto Teste', lote: 'L1',
+    expect(await controller.salvar(quantidadeTexto: '1', nome: 'Produto Teste', lote: 'L1',
         validade: '2027-01-01', precoTexto: '1.234,56'), isNull);
     expect((await repo.listar()).single.precoCentavos, 123456);
     expect(controller.lista.single.precoCentavos, 123456);
@@ -104,18 +104,18 @@ void main() {
   });
 
   test('salvar devolve as mensagens de nome, lote e validade do domínio', () async {
-    expect(await controller.salvar(nome: ' ', lote: 'L1', validade: '2027-01-01',
+    expect(await controller.salvar(quantidadeTexto: '1', nome: ' ', lote: 'L1', validade: '2027-01-01',
         precoTexto: '10'), 'Informe o nome do produto.');
-    expect(await controller.salvar(nome: 'X', lote: ' ', validade: '2027-01-01',
+    expect(await controller.salvar(quantidadeTexto: '1', nome: 'X', lote: ' ', validade: '2027-01-01',
         precoTexto: '10'), 'Informe o lote.');
-    expect(await controller.salvar(nome: 'X', lote: 'L1', validade: '2027-02-30',
+    expect(await controller.salvar(quantidadeTexto: '1', nome: 'X', lote: 'L1', validade: '2027-02-30',
         precoTexto: '10'), 'Data de validade inválida.');
     expect(await repo.listar(), isEmpty);
   });
 
   test('carregar ordena por validade e identifica vencidos por data local', () async {
     for (final validade in ['2026-11-27', '2026-11-25', '2026-11-26']) {
-      expect(await controller.salvar(nome: 'Produto $validade', lote: 'L1',
+      expect(await controller.salvar(quantidadeTexto: '1', nome: 'Produto $validade', lote: 'L1',
           validade: validade, precoTexto: '0,99'), isNull);
     }
     await controller.carregar();

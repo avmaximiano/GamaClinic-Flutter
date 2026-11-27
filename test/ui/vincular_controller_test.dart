@@ -31,7 +31,7 @@ void main() {
     for (final validade in ['2026-11-25', '2027-01-01']) {
       await produtosRepo.criar(Produto(
         nome: 'Produto $validade', lote: 'L1', validade: validade,
-        precoCentavos: 1000, criadoEm: hoje.toIso8601String(),
+        precoCentavos: 1000, quantidadeEmEstoque: 10, criadoEm: hoje.toIso8601String(),
       ));
     }
     final produtos = await produtosRepo.listar();
@@ -44,14 +44,14 @@ void main() {
   });
 
   test('salvar com produto vencido devolve a mensagem sem gravar', () async {
-    expect(await controller.salvar(pacienteId: pacienteId, produto: vencido,
+    expect(await controller.salvar(quantidadeTexto: '1', pacienteId: pacienteId, produto: vencido,
         data: DateTime(2026, 11, 20)),
         'Produto vencido — não pode ser vinculado.');
     expect(await db.query('aplicacoes'), isEmpty);
   });
 
   test('salvar válido grava com a data escolhida', () async {
-    expect(await controller.salvar(pacienteId: pacienteId, produto: valido,
+    expect(await controller.salvar(quantidadeTexto: '1', pacienteId: pacienteId, produto: valido,
         data: DateTime(2026, 11, 20), observacoes: 'Aplicação clínica'), isNull);
     final linha = (await db.query('aplicacoes')).single;
     expect(linha['paciente_id'], pacienteId);
@@ -61,7 +61,7 @@ void main() {
   });
 
   test('salvar com data futura devolve a mensagem sem gravar', () async {
-    expect(await controller.salvar(pacienteId: pacienteId, produto: valido,
+    expect(await controller.salvar(quantidadeTexto: '1', pacienteId: pacienteId, produto: valido,
         data: DateTime(2026, 11, 27)),
         'Data da aplicação não pode ser futura.');
     expect(await db.query('aplicacoes'), isEmpty);
@@ -75,27 +75,27 @@ void main() {
   test('selecionar recusa vencido e permite produto que vence hoje', () async {
     await produtosRepo.atualizar(Produto(id: valido.id, nome: valido.nome,
         lote: valido.lote, validade: '2026-11-26',
-        precoCentavos: valido.precoCentavos, criadoEm: valido.criadoEm));
+        precoCentavos: valido.precoCentavos, quantidadeEmEstoque: 10, criadoEm: valido.criadoEm));
     final venceHoje = (await produtosRepo.buscarPorId(valido.id!))!;
     controller.selecionar(vencido);
     expect(controller.selecionado, isNull);
     controller.selecionar(venceHoje);
     expect(controller.selecionado, same(venceHoje));
-    expect(await controller.salvar(pacienteId: pacienteId, produto: venceHoje,
+    expect(await controller.salvar(quantidadeTexto: '1', pacienteId: pacienteId, produto: venceHoje,
         data: hoje), isNull);
   });
 
   test('salvar traduz recusa do repo se a validade mudou após selecionar', () async {
     await db.update('produtos', {'validade': '2026-11-25'},
         where: 'id = ?', whereArgs: [valido.id]);
-    expect(await controller.salvar(pacienteId: pacienteId, produto: valido,
+    expect(await controller.salvar(quantidadeTexto: '1', pacienteId: pacienteId, produto: valido,
         data: hoje), 'Produto vencido — não pode ser vinculado.');
     expect(await db.query('aplicacoes'), isEmpty);
   });
 
   test('salvar propaga erro inesperado do repositório', () async {
     await db.execute('DROP TABLE aplicacoes');
-    await expectLater(controller.salvar(pacienteId: pacienteId,
+    await expectLater(controller.salvar(quantidadeTexto: '1', pacienteId: pacienteId,
         produto: valido, data: hoje), throwsA(isA<DatabaseException>()));
   });
 

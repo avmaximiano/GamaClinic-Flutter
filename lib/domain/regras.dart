@@ -60,6 +60,22 @@ String formatarPreco(int centavos) {
   return '${negativo ? '-' : ''}R\$ $buffer,$resto';
 }
 
+int? parseQuantidade(String texto) {
+  final valor = texto.trim();
+  if (!RegExp(r'^[0-9]+$').hasMatch(valor)) return null;
+  return int.tryParse(valor);
+}
+
+String? validarQuantidadeEstoque({required int quantidade, required int saldo}) {
+  if (quantidade < 1) return 'A quantidade deve ser pelo menos 1.';
+  if (quantidade > saldo) {
+    return saldo == 1
+        ? 'Estoque insuficiente: resta 1 unidade.'
+        : 'Estoque insuficiente: restam $saldo unidades.';
+  }
+  return null;
+}
+
 DateTime _somenteData(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Verdadeiro quando a validade é anterior a [hoje]. Vencer hoje ainda vale.

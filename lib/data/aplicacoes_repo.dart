@@ -19,28 +19,48 @@ class AplicacoesRepo {
     required int pacienteId,
     required Produto produto,
     required DateTime data,
+    required int quantidade,
     String? observacoes,
   }) async {
-    final atual = await _produtoAtual(produto);
+    return db.transaction((txn) async {
+      final atual = await _produtoAtual(txn, produto);
 
-    final recusa = validarAplicacao(
-      produto: atual,
-      data: data,
-      hoje: _agora(),
-    );
-    if (recusa != null) {
-      if (produtoVencido(atual.validade, _agora())) {
-        throw const ProdutoVencidoError();
+      final recusa = validarAplicacao(
+        produto: atual,
+        data: data,
+        hoje: _agora(),
+      );
+      if (recusa != null) {
+        if (produtoVencido(atual.validade, _agora())) {
+          throw const ProdutoVencidoError();
+        }
+        throw ArgumentError(recusa);
       }
-      throw ArgumentError(recusa);
-    }
 
-    return db.insert('aplicacoes', {
-      'paciente_id': pacienteId,
-      'produto_id': atual.id,
-      'data': formatarData(data),
-      'observacoes': observacoes,
-      'criado_em': formatarData(_agora()),
+      final recusaQuantidade = validarQuantidadeEstoque(
+        quantidade: quantidade, saldo: atual.quantidadeEmEstoque);
+      if (recusaQuantidade != null) {
+        throw EstoqueInsuficienteError(recusaQuantidade);
+      }
+      final alteradas = await txn.rawUpdate(
+        'UPDATE produtos SET quantidade_em_estoque = quantidade_em_estoque - ? '
+        'WHERE id = ? AND quantidade_em_estoque >= ?',
+        [quantidade, atual.id, quantidade],
+      );
+      if (alteradas != 1) {
+        throw EstoqueInsuficienteError(
+          atual.quantidadeEmEstoque == 1
+              ? 'Estoque insuficiente: resta 1 unidade.'
+              : 'Estoque insuficiente: restam ${atual.quantidadeEmEstoque} unidades.');
+      }
+      return txn.insert('aplicacoes', {
+        'quantidade': quantidade,
+        'paciente_id': pacienteId,
+        'produto_id': atual.id,
+        'data': formatarData(data),
+        'observacoes': observacoes,
+        'criado_em': formatarData(_agora()),
+      });
     });
   }
 
@@ -54,11 +74,11 @@ class AplicacoesRepo {
     return linhas.map(Aplicacao.fromMap).toList();
   }
 
-  Future<Produto> _produtoAtual(Produto produto) async {
+  Future<Produto> _produtoAtual(Transaction txn, Produto produto) async {
     if (produto.id == null) {
       throw ArgumentError('Produto precisa estar salvo para ser vinculado.');
     }
-    final linhas = await db.query(
+    final linhas = await txn.query(
       'produtos',
       where: 'id = ?',
       whereArgs: [produto.id],

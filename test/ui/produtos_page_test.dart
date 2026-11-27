@@ -92,8 +92,10 @@ void main() {
     expect(find.text('01/01/2027'), findsOneWidget);
     expect(tester.widget<TextField>(find.byKey(const Key('campo-preco')))
         .controller!.text, '1.234,56');
+    await tester.enterText(find.byKey(const Key('campo-quantidade-estoque')), '9');
     // Salvar sem mexer no preço deve aceitar o valor formatado.
     await tester.enterText(find.byKey(const Key('campo-lote')), 'L-corrigido');
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     await esperar(tester);
@@ -107,6 +109,7 @@ void main() {
     await tester.tap(find.text('Produto Teste'));
     await esperar(tester);
     await tester.enterText(find.byKey(const Key('campo-preco')), '25,90');
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     await esperar(tester);
@@ -114,6 +117,7 @@ void main() {
     salvos = (await tester.runAsync(() => repo.listar()))!;
     expect(salvos, hasLength(1));
     expect(salvos.single.precoCentavos, 2590);
+    expect(salvos.single.quantidadeEmEstoque, 9);
     expect(find.textContaining('R\$ 25,90'), findsOneWidget);
   });
 
@@ -186,6 +190,7 @@ void main() {
     await esperar(tester);
     expect(find.text('26/11/2026'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('campo-preco')), '1.234,56');
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     await esperar(tester);
@@ -203,14 +208,17 @@ void main() {
     await esperar(tester);
     await tester.tap(find.text('Novo produto'));
     await esperar(tester);
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     expect(find.text('Informe o nome do produto.'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('campo-nome')), 'Produto');
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     expect(find.text('Informe o lote.'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('campo-lote')), 'L1');
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     expect(find.text('Data de validade inválida.'), findsOneWidget);
@@ -219,6 +227,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await esperar(tester);
     await tester.enterText(find.byKey(const Key('campo-preco')), '12.5');
+    await tester.ensureVisible(find.text('Salvar'));
     await tester.tap(find.text('Salvar'));
     await esperar(tester);
     expect(find.text('Informe o preço.'), findsOneWidget);

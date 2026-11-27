@@ -1,6 +1,15 @@
 /// Erros de domínio que a UI sabe traduzir em mensagem.
 library;
 
+class EstoqueInsuficienteError implements Exception {
+  const EstoqueInsuficienteError(this.mensagem);
+
+  final String mensagem;
+
+  @override
+  String toString() => mensagem;
+}
+
 /// Lançado quando a exclusão é barrada por histórico dependente.
 class DependenciaExistenteError implements Exception {
   const DependenciaExistenteError([

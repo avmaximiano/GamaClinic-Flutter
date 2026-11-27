@@ -1,6 +1,6 @@
 /// Modelos de domínio do app Clínica.
 ///
-/// As chaves de [toMap] e [fromMap] são exatamente as colunas do schema v1
+/// As chaves de [toMap] e [fromMap] são exatamente as colunas do schema v2
 /// definido em `lib/data/db.dart`.
 library;
 
@@ -43,6 +43,7 @@ class Paciente {
 class Produto {
   const Produto({
     this.id,
+    this.quantidadeEmEstoque = 0,
     required this.nome,
     required this.lote,
     required this.validade,
@@ -51,6 +52,7 @@ class Produto {
   });
 
   final int? id;
+  final int quantidadeEmEstoque;
   final String nome;
   final String lote;
   final String validade;
@@ -59,6 +61,7 @@ class Produto {
 
   Map<String, Object?> toMap() => {
         if (id != null) 'id': id,
+        'quantidade_em_estoque': quantidadeEmEstoque,
         'nome': nome,
         'lote': lote,
         'validade': validade,
@@ -68,6 +71,7 @@ class Produto {
 
   factory Produto.fromMap(Map<String, Object?> map) => Produto(
         id: map['id'] as int?,
+        quantidadeEmEstoque: map['quantidade_em_estoque'] as int? ?? 0,
         nome: map['nome'] as String,
         lote: map['lote'] as String,
         validade: map['validade'] as String,
@@ -112,6 +116,7 @@ class Agendamento {
 class Aplicacao {
   const Aplicacao({
     this.id,
+    this.quantidade = 1,
     required this.pacienteId,
     required this.produtoId,
     required this.data,
@@ -120,6 +125,7 @@ class Aplicacao {
   });
 
   final int? id;
+  final int quantidade;
   final int pacienteId;
   final int produtoId;
   final String data;
@@ -128,6 +134,7 @@ class Aplicacao {
 
   Map<String, Object?> toMap() => {
         if (id != null) 'id': id,
+        'quantidade': quantidade,
         'paciente_id': pacienteId,
         'produto_id': produtoId,
         'data': data,
@@ -137,6 +144,7 @@ class Aplicacao {
 
   factory Aplicacao.fromMap(Map<String, Object?> map) => Aplicacao(
         id: map['id'] as int?,
+        quantidade: map['quantidade'] as int? ?? 1,
         pacienteId: map['paciente_id'] as int,
         produtoId: map['produto_id'] as int,
         data: map['data'] as String,

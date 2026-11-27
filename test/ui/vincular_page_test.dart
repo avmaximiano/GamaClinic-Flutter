@@ -38,7 +38,7 @@ void main() {
     for (final entry in {'Produto vencido': '2000-01-01',
       'Produto válido': '2099-12-31'}.entries) {
       await produtosRepo.criar(Produto(nome: entry.key, lote: 'L1',
-          validade: entry.value, precoCentavos: 1000,
+          validade: entry.value, precoCentavos: 1000, quantidadeEmEstoque: 10,
           criadoEm: hoje.toIso8601String()));
     }
     valido = (await produtosRepo.listar()).last;
@@ -94,7 +94,7 @@ void main() {
       aplicacoesRepo: aplicacoesRepo,
       produtosRepo: produtosRepo,
       aoVincular: () async {
-        await aplicacoesRepo.criar(pacienteId: ana.id!, produto: valido, data: hoje);
+        await aplicacoesRepo.criar(quantidade: 1, pacienteId: ana.id!, produto: valido, data: hoje);
       },
     )));
     await concluirIo(tester);
@@ -123,9 +123,11 @@ void main() {
     await tester.pump();
     await concluirIo(tester);
     await tester.tap(find.text('Produto válido'));
-    await tester.enterText(find.byType(TextField), 'Texto livre, sem alteração.');
+    await tester.enterText(find.byWidgetPredicate((w) => w is TextField && w.maxLines == 3), 'Texto livre, sem alteração.');
     await tester.pump();
     await tester.runAsync(() async {
+      await tester.ensureVisible(find.text('Salvar'));
+      await tester.pump();
       await tester.tap(find.text('Salvar'));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
@@ -145,6 +147,8 @@ void main() {
     await tester.runAsync(() => db.update('produtos', {'validade': '2000-01-01'},
         where: 'id = ?', whereArgs: [valido.id]));
     await tester.runAsync(() async {
+      await tester.ensureVisible(find.text('Salvar'));
+      await tester.pump();
       await tester.tap(find.text('Salvar'));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
@@ -180,6 +184,8 @@ void main() {
     await tester.tap(find.text('Produto válido'));
     await tester.pump();
     await tester.runAsync(() async {
+      await tester.ensureVisible(find.text('Salvar'));
+      await tester.pump();
       await tester.tap(find.text('Salvar'));
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
