@@ -142,11 +142,14 @@ não pode ser excluído; o app informa isso em vez de quebrar.
 
 ## 9. Telas e fluxo
 
-- **Início**: contadores (pacientes, agendamentos de hoje, produtos vencidos) e atalhos.
+- **Início**: contadores (pacientes, agendamentos de hoje, produtos vencidos), recarregados ao
+  voltar de outra tela ou do segundo plano, e atalhos. O card "Agendamentos hoje" abre a tela
+  **Hoje** (`/agenda-hoje`): agendamentos do dia em ordem de horário, com toque para o detalhe do
+  paciente e atalho para vincular produto.
 - **Pacientes**: lista com busca por nome → cadastro/edição (nome, telefone, nascimento,
   observações) → detalhe com agendamentos e aplicações do paciente.
 - **Agendamentos**: lista agrupada por data, começando por hoje → novo agendamento escolhendo
-  paciente e data/hora.
+  paciente e data/hora; tocar numa linha abre o detalhe do paciente.
 - **Produtos**: lista com validade, saldo em estoque e selo "vencido" em destaque →
   cadastro/edição (incluindo ajuste do saldo).
 - **Vincular produto**: aberta a partir do detalhe do paciente; escolhe produto (vencidos e sem
