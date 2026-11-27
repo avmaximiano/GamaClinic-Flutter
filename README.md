@@ -13,34 +13,38 @@ paciente real.
   exclusão protegida por histórico.
 - **Agendamentos** — por paciente, com data e hora, sem duplicar o mesmo horário do mesmo
   paciente e sem permitir data no passado.
-- **Produtos** — nome, lote, validade e preço; produto vencido é destacado na lista.
-- **Vínculo de aplicação** — registra o uso de um produto por um paciente. Produto vencido
-  **aparece desabilitado com selo** e o vínculo é recusado com mensagem explícita, tanto na
-  tela quanto na camada de dados.
+- **Produtos** — nome, lote, validade, preço e **quantidade em estoque**; produto vencido é
+  destacado na lista e produto sem saldo aparece como "Sem estoque".
+- **Vínculo de aplicação** — registra o uso de um produto por um paciente, com **quantidade**,
+  e dá **baixa no estoque** na mesma transação. Produto vencido ou sem estoque **aparece
+  desabilitado com o motivo** e o vínculo é recusado com mensagem explícita, tanto na tela
+  quanto na camada de dados.
 
 Regra central da demo: **vencer hoje ainda vale; vencido de ontem não pode ser vinculado**, e
 o app mostra isso em vez de esconder o produto.
 
 ## Estado atual
 
-18 de 18 tarefas do plano concluídas.
+18 de 18 tarefas do plano concluídas, mais o aditamento de estoque (2026-11-27): saldo por
+produto, quantidade no vínculo e baixa atômica no estoque.
 
 | Pronto | Falta |
 |---|---|
 | Toolchain Docker + APK de fumaça | Verificação no aparelho (S25 FE) |
 | Modelos, preço em centavos, validade, validações | |
-| SQLite v1 + os 4 repositórios | |
+| SQLite v2 (com migração de v1) + os 4 repositórios | |
 | Shell do app, tema, rotas, contadores do Início | |
 | Tela de pacientes completa | |
 | Detalhe do paciente: histórico de agendamentos e aplicações | |
 | Agenda agrupada por dia com novo agendamento | |
-| Produtos: lista com selo de vencido, cadastro, edição e exclusão | |
-| Vincular produto: vencidos visíveis e bloqueados, data histórica e observação | |
-| Seed de demonstração idempotente (5 pacientes, 6 produtos, 3 agendamentos, 2 aplicações — nomes fictícios, LGPD) | |
+| Produtos: lista com saldo e selo de vencido, cadastro, edição e exclusão | |
+| Vincular produto: quantidade com baixa no estoque, vencidos e sem estoque visíveis e bloqueados | |
+| Seed de demonstração idempotente (5 pacientes, 6 produtos com saldo, 3 agendamentos, 2 aplicações — nomes fictícios, LGPD) | |
 | APK de release com seed (`--dart-define=SEED=true`), sem permissão de internet, e roteiro da demo (`docs/demo-roteiro.md`) | |
 
-Plano completo em `docs/superpowers/plans/2026-11-26-app-clinica.md` e desenho em
-`docs/superpowers/specs/2026-11-26-clinica-app-design.md`.
+Plano completo em `docs/superpowers/plans/2026-11-26-app-clinica.md`, desenho em
+`docs/superpowers/specs/2026-11-26-clinica-app-design.md` e aditamento de estoque em
+`docs/superpowers/specs/2026-11-27-estoque-produtos-design.md`.
 
 ## Como rodar
 
