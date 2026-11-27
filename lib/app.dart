@@ -46,9 +46,10 @@ class ClinicaApp extends StatelessWidget {
     );
   }
 
-  void _abrir(BuildContext context, String rota) {
+  Future<void> _abrir(BuildContext context, String rota) async {
     if (rotas.containsKey(rota) || rota == '/') {
-      Navigator.of(context).pushNamed(rota);
+      await Navigator.of(context).pushNamed(rota);
+      await inicioController.carregar();
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(

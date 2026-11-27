@@ -11,6 +11,7 @@ import 'package:clinica_app/domain/modelos.dart';
 import 'package:clinica_app/rotas.dart';
 import 'package:clinica_app/ui/agendamentos/agendamentos_controller.dart';
 import 'package:clinica_app/ui/agendamentos/agendamentos_page.dart';
+import 'package:clinica_app/ui/pacientes/paciente_detalhe_page.dart';
 import 'package:clinica_app/ui/pacientes/pacientes_controller.dart';
 
 void main() {
@@ -155,6 +156,34 @@ void main() {
     await tester.tap(find.text('Novo agendamento'));
     await esperar(tester);
     expect(find.text('Cadastre um paciente antes de agendar.'), findsOneWidget);
+  });
+
+  testWidgets('tocar na linha abre o paciente e recarrega', (tester) async {
+    await tester.runAsync(() => cadastrar('2026-11-26T09:00'));
+    final pc = PacientesController(pacientes);
+    addTearDown(pc.dispose);
+    final rotas = montarRotas(pacientesRepo: pacientes, pacientesController: pc,
+      agendamentosRepo: repo, aplicacoesRepo: AplicacoesRepo(db, agora: () => hoje),
+      produtosRepo: ProdutosRepo(db, agora: () => hoje), agora: () => hoje);
+    await tester.pumpWidget(MaterialApp(routes: rotas, home: Builder(
+      builder: (context) => Scaffold(body: TextButton(
+        onPressed: () => Navigator.of(context).pushNamed('/agendamentos'),
+        child: const Text('Abrir agenda'),
+      )),
+    )));
+    await tester.tap(find.text('Abrir agenda'));
+    await esperar(tester);
+    expect(find.text('Hoje'), findsOneWidget);
+    await tester.tap(find.text('Ana Teste'));
+    await esperar(tester);
+    expect(find.byType(PacienteDetalhePage), findsOneWidget);
+    expect(tester.widget<PacienteDetalhePage>(find.byType(PacienteDetalhePage)).paciente.id, ana);
+    await tester.runAsync(() => db.update('pacientes', {'nome': 'Ana Atualizada'},
+      where: 'id = ?', whereArgs: [ana]));
+    await tester.pageBack();
+    await esperar(tester);
+    expect(find.text('Ana Atualizada'), findsOneWidget);
+    expect(find.text('Ana Teste'), findsNothing);
   });
 
   testWidgets('rota /agendamentos abre a agenda real', (tester) async {

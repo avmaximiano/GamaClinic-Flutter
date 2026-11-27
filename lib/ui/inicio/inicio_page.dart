@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'inicio_controller.dart';
 
 /// Tela inicial: contadores do dia e atalhos para as seções.
-class InicioPage extends StatelessWidget {
+class InicioPage extends StatefulWidget {
   const InicioPage({
     super.key,
     required this.controller,
@@ -11,10 +11,35 @@ class InicioPage extends StatelessWidget {
   });
 
   final InicioController controller;
-  final void Function(String rota)? aoAbrirRota;
+  final Future<void> Function(String rota)? aoAbrirRota;
+
+  @override
+  State<InicioPage> createState() => _InicioPageState();
+}
+
+class _InicioPageState extends State<InicioPage> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.controller.carregando) widget.controller.carregar();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) widget.controller.carregar();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final aoAbrirRota = widget.aoAbrirRota;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Clínica Ana Carla'),
@@ -45,6 +70,7 @@ class InicioPage extends StatelessWidget {
                       titulo: 'Agendamentos hoje',
                       valor: controller.agendamentosHoje,
                       icone: Icons.event_available_outlined,
+                      onTap: () => aoAbrirRota?.call('/agenda-hoje'),
                     ),
                   ),
                 ],
@@ -93,6 +119,7 @@ class _Contador extends StatelessWidget {
     required this.valor,
     required this.icone,
     this.destaque = false,
+    this.onTap,
   });
 
   final Key chaveValor;
@@ -100,33 +127,37 @@ class _Contador extends StatelessWidget {
   final int valor;
   final IconData icone;
   final bool destaque;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icone, color: destaque ? cores.error : cores.primary),
-            const SizedBox(height: 8),
-            Text(
-              titulo,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '$valor',
-              key: chaveValor,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: destaque ? cores.error : null,
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-          ],
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icone, color: destaque ? cores.error : cores.primary),
+              const SizedBox(height: 8),
+              Text(
+                titulo,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$valor',
+                key: chaveValor,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: destaque ? cores.error : null,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -6,6 +6,8 @@ import 'data/aplicacoes_repo.dart';
 import 'data/pacientes_repo.dart';
 import 'data/produtos_repo.dart';
 import 'domain/modelos.dart';
+import 'ui/agenda_hoje/agenda_hoje_controller.dart';
+import 'ui/agenda_hoje/agenda_hoje_page.dart';
 import 'ui/agendamentos/agendamentos_controller.dart';
 import 'ui/agendamentos/agendamentos_page.dart';
 import 'ui/pacientes/paciente_detalhe_page.dart';
@@ -55,11 +57,30 @@ Map<String, WidgetBuilder> montarRotas({
             ),
           ),
         ),
+    '/agenda-hoje': (_) => ChangeNotifierProvider(
+          create: (_) => AgendaHojeController(agendamentosRepo, pacientesRepo,
+              agora: agora),
+          child: Builder(
+            builder: (context) => AgendaHojePage(
+              controller: context.read<AgendaHojeController>(),
+              aoAbrirPaciente: (paciente) async {
+                await Navigator.of(context).pushNamed('/paciente', arguments: paciente);
+              },
+              aoVincular: (paciente) async {
+                await Navigator.of(context).pushNamed('/vincular', arguments: paciente);
+              },
+            ),
+          ),
+        ),
     '/agendamentos': (_) => ChangeNotifierProvider(
-          create: (_) => AgendamentosController(agendamentosRepo, pacientesRepo),
+          create: (_) => AgendamentosController(agendamentosRepo, pacientesRepo,
+              agora: agora),
           child: Builder(
             builder: (context) => AgendamentosPage(
               controller: context.read<AgendamentosController>(),
+              aoAbrirPaciente: (paciente) async {
+                await Navigator.of(context).pushNamed('/paciente', arguments: paciente);
+              },
             ),
           ),
         ),

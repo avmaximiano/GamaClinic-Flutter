@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../data/agendamentos_repo.dart';
+import '../../domain/modelos.dart';
 import '../widgets/formatos.dart';
 import 'agendamento_form_page.dart';
 import 'agendamentos_controller.dart';
 
 class AgendamentosPage extends StatefulWidget {
-  const AgendamentosPage({super.key, required this.controller});
+  const AgendamentosPage({super.key, required this.controller, this.aoAbrirPaciente});
 
   final AgendamentosController controller;
+  final Future<void> Function(Paciente)? aoAbrirPaciente;
 
   @override
   State<AgendamentosPage> createState() => _AgendamentosPageState();
@@ -45,7 +47,7 @@ class _AgendamentosPageState extends State<AgendamentosPage> {
           if (controller.porDia.isEmpty) {
             return const Center(child: Text('Nenhum agendamento a partir de hoje.'));
           }
-          final nomes = {for (final p in controller.pacientes) p.id: p.nome};
+          final pacientes = {for (final p in controller.pacientes) p.id: p};
           return ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [
@@ -58,7 +60,15 @@ class _AgendamentosPageState extends State<AgendamentosPage> {
                 for (final agendamento in grupo.value)
                   ListTile(
                     leading: Text(agendamento.dataHora.substring(11, 16)),
-                    title: Text(nomes[agendamento.pacienteId] ?? 'Paciente'),
+                    title: Text(pacientes[agendamento.pacienteId]?.nome ?? 'Paciente'),
+                    onTap: () async {
+                      final paciente = pacientes[agendamento.pacienteId];
+                      final callback = widget.aoAbrirPaciente;
+                      if (paciente == null || callback == null) return;
+                      await callback(paciente);
+                      if (!mounted) return;
+                      await controller.carregar();
+                    },
                   ),
               ],
             ],
