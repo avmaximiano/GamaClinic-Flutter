@@ -19,7 +19,7 @@ clara, e ele vincula um produto válido. Tudo em menos de dois minutos, sem trav
 
 - Cadastro simples de pacientes (criar, listar, editar, excluir).
 - Agendamentos por paciente, com data e hora, listados por data.
-- Cadastro de produtos com nome, lote, validade e preço.
+- Cadastro de produtos com nome, lote, validade, preço e quantidade em estoque.
 - Vincular um produto a um paciente como **registro de aplicação/uso**, com data.
 - Recusar vínculo de produto vencido, com mensagem explícita.
 - Rodar offline em Android, com dados persistidos no aparelho.
@@ -27,7 +27,8 @@ clara, e ele vincula um produto válido. Tudo em menos de dois minutos, sem trav
 ## 3. Não-objetivos
 
 - Sem backend, sem API, sem autenticação, sem multiusuário.
-- Sem controle de estoque, quantidade, entrada/saída ou alerta de reposição.
+- Sem livro de movimentações de estoque, sem alerta de estoque mínimo, sem custo médio e sem
+  estorno de saldo — o saldo é um número por produto (aditamento de 2026-11-27).
 - Sem cobrança, pagamento, nota ou caixa.
 - Sem integração com o Gama Clinic 2 nem com o ERP Firebird; este app é independente.
 - Sem iOS, sem web, sem publicação na Play Store.
@@ -84,12 +85,13 @@ CREATE TABLE pacientes (
 );
 
 CREATE TABLE produtos (
-  id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  nome          TEXT    NOT NULL,
-  lote          TEXT    NOT NULL,
-  validade      TEXT    NOT NULL, -- YYYY-MM-DD
-  preco_centavos INTEGER NOT NULL CHECK (preco_centavos >= 0),
-  criado_em     TEXT    NOT NULL
+  id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome                   TEXT    NOT NULL,
+  lote                   TEXT    NOT NULL,
+  validade               TEXT    NOT NULL, -- YYYY-MM-DD
+  preco_centavos         INTEGER NOT NULL CHECK (preco_centavos >= 0),
+  quantidade_em_estoque  INTEGER NOT NULL DEFAULT 0 CHECK (quantidade_em_estoque >= 0),
+  criado_em              TEXT    NOT NULL
 );
 
 CREATE TABLE agendamentos (
@@ -106,6 +108,7 @@ CREATE TABLE aplicacoes (
   paciente_id   INTEGER NOT NULL REFERENCES pacientes(id) ON DELETE RESTRICT,
   produto_id    INTEGER NOT NULL REFERENCES produtos(id) ON DELETE RESTRICT,
   data          TEXT    NOT NULL, -- YYYY-MM-DD, dia da aplicação
+  quantidade    INTEGER NOT NULL DEFAULT 1 CHECK (quantidade >= 1),
   observacoes   TEXT,
   criado_em     TEXT    NOT NULL
 );
@@ -127,9 +130,12 @@ não pode ser excluído; o app informa isso em vez de quebrar.
 3. **Agendamento.** Data e hora obrigatórias e no futuro ou hoje. Dois pacientes no mesmo
    paciente+data-hora exato é recusado (evita duplicidade acidental). Horários diferentes no
    mesmo dia são permitidos, sem controle de duração.
-4. **Vínculo de aplicação.** Paciente e produto obrigatórios. Data da aplicação padrão = hoje,
-   editável, mas **nunca futura** e **nunca posterior à validade do produto**; datas passadas
-   são livres dentro da validade. Sem quantidade e sem baixa de estoque.
+4. **Vínculo de aplicação.** Paciente, produto e **quantidade** obrigatórios. Data da aplicação
+   padrão = hoje, editável, mas **nunca futura** e **nunca posterior à validade do produto**;
+   datas passadas são livres dentro da validade. A quantidade é inteiro ≥ 1 e não pode passar do
+   saldo: a baixa (`saldo = saldo - quantidade`) acontece na mesma transação do vínculo, e
+   produto sem saldo aparece desabilitado na lista, com o motivo. Detalhe no aditamento
+   `2026-11-27-estoque-produtos-design.md`.
 5. **Exclusão.** Bloqueada quando existe vínculo dependente (aplicação registrada para aquele
    paciente ou produto, ou agendamento), com mensagem explicando o motivo.
 6. **Preço.** Exibido como `R$ 0,00`, a partir dos centavos, com `intl`.
@@ -141,10 +147,11 @@ não pode ser excluído; o app informa isso em vez de quebrar.
   observações) → detalhe com agendamentos e aplicações do paciente.
 - **Agendamentos**: lista agrupada por data, começando por hoje → novo agendamento escolhendo
   paciente e data/hora.
-- **Produtos**: lista com validade e selo "vencido" em destaque → cadastro/edição.
-- **Vincular produto**: aberta a partir do detalhe do paciente; escolhe produto (vencidos
-  listados, desabilitados e com selo), data e observação; ao salvar, o vínculo aparece no
-  histórico do paciente.
+- **Produtos**: lista com validade, saldo em estoque e selo "vencido" em destaque →
+  cadastro/edição (incluindo ajuste do saldo).
+- **Vincular produto**: aberta a partir do detalhe do paciente; escolhe produto (vencidos e sem
+  estoque listados, desabilitados e com o motivo), quantidade, data e observação; ao salvar, o
+  vínculo aparece no histórico do paciente e o saldo do produto já vem descontado.
 
 Navegação: `Navigator` com rotas nomeadas simples; sem `go_router` (peça a menos).
 
