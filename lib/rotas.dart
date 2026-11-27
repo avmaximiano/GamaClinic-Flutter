@@ -21,18 +21,24 @@ import 'ui/vincular/vincular_page.dart';
 ///
 /// Cada tela é registrada pela tarefa que a cria; rota ausente continua caindo
 /// no aviso "Tela em construção." de [ClinicaApp].
+///
+/// [agora] congela o relógio dos controllers criados aqui. Sem ele, um teste
+/// com repositórios de relógio fixo vê o controller em outra data — e o
+/// vínculo é recusado como "data futura" na virada do dia.
 Map<String, WidgetBuilder> montarRotas({
   required PacientesRepo pacientesRepo,
   required PacientesController pacientesController,
   required AgendamentosRepo agendamentosRepo,
   required AplicacoesRepo aplicacoesRepo,
   required ProdutosRepo produtosRepo,
+  DateTime Function()? agora,
 }) {
   return {
     '/vincular': (context) {
       final paciente = ModalRoute.of(context)!.settings.arguments! as Paciente;
       return ChangeNotifierProvider(
-        create: (_) => VincularController(produtosRepo, aplicacoesRepo),
+        create: (_) => VincularController(produtosRepo, aplicacoesRepo,
+            agora: agora),
         child: Builder(
           builder: (context) => VincularPage(
             paciente: paciente,

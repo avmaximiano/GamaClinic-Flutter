@@ -162,7 +162,7 @@ void main() {
       routes: montarRotas(pacientesRepo: pacientesRepo,
         pacientesController: pacientesController,
         agendamentosRepo: AgendamentosRepo(db), aplicacoesRepo: aplicacoesRepo,
-        produtosRepo: produtosRepo),
+        produtosRepo: produtosRepo, agora: () => hoje),
       home: Builder(builder: (context) => Scaffold(body: TextButton(
         onPressed: () => Navigator.of(context).pushNamed('/paciente', arguments: ana),
         child: const Text('Abrir paciente'),
